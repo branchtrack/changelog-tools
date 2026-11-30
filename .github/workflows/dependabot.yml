@@ -16,7 +16,8 @@ name: Dependabot
 #         pull-requests: read
 #
 # The CLI version is the one the pull request's package.json pins, and Node is the one it declares
-# there: npx enforces the caller's devEngines, so running on any other Node can fail.
+# there: npx enforces the caller's devEngines, so running on any other Node can fail. In
+# changelog-tools itself, which cannot depend on itself, the checked-out CLI runs instead.
 
 on:
   workflow_call:
@@ -78,6 +79,10 @@ jobs:
         if: steps.existing.outputs.found != 'true'
         id: tools
         run: |
+          if [[ "$(jq -r '.name // empty' package.json)" == "@branchtrack/changelog-tools" ]]; then
+            echo "self=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           VERSION=$(jq -r '.devDependencies["@branchtrack/changelog-tools"] // empty' package.json)
           if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
             echo "::error file=package.json::devDependencies must pin @branchtrack/changelog-tools to an exact version, got \"${VERSION}\"."
@@ -91,12 +96,17 @@ jobs:
         env:
           BRANCH: ${{ github.head_ref }}
           PACKAGE: ${{ steps.tools.outputs.package }}
+          SELF: ${{ steps.tools.outputs.self }}
           TITLE: ${{ github.event.pull_request.title }}
           UPDATED_DEPS: ${{ steps.metadata.outputs.updated-dependencies-json }}
         run: |
           PACKAGES=$(echo "$UPDATED_DEPS" | \
             jq -r '[.[] | if .prevVersion then "\(.dependencyName) (\(.prevVersion) → \(.newVersion))" else "\(.dependencyName) (\(.newVersion))" end] | join(",")')
-          npx --yes "$PACKAGE" dependabot "$BRANCH" "$TITLE" "$PACKAGES"
+          if [[ "$SELF" == "true" ]]; then
+            node bin/changelog-tools.js dependabot "$BRANCH" "$TITLE" "$PACKAGES"
+          else
+            npx --yes "$PACKAGE" dependabot "$BRANCH" "$TITLE" "$PACKAGES"
+          fi
 
       - name: Commit and push fragment
         if: steps.generate.outputs.created == 'true'

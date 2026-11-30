@@ -1,0 +1,1 @@
+- build: write the changelog fragment for this repository's own Dependabot pull requests, with the checked-out CLI
