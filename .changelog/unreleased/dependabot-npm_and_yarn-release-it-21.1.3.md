@@ -1,0 +1,1 @@
+- chore: update release-it (21.1.1 → 21.1.3)
