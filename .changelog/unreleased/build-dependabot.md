@@ -1,0 +1,1 @@
+- build: check npm packages and GitHub Actions for updates with Dependabot every Monday at 09:00 UTC
