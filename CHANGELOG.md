@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Incoming fragments: see [.changelog/unreleased/](.changelog/unreleased/)_
 
+## [1.2.2](../../releases/tag/v1.2.2) - 2026-11-30
+
+- build: develop with pnpm 12.23.0
+- build: write the changelog fragment for this repository's own Dependabot pull requests, with the checked-out CLI
+- build: check npm packages and GitHub Actions for updates with Dependabot every Monday at 09:00 UTC
+
 ## [1.2.1](../../releases/tag/v1.2.1) - 2026-11-02
 
 - feat: title a list of dependency updates by its ecosystem and count, instead of by the Dependabot group name
